@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 Tableau de Chasse — CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F6F3;--surface:#FFFFFF;--surface2:#F2F0EC;--surface3:#EDEAE5;
+  --border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.13);
+  --text:#1A1A1A;--text2:#6B6860;--text3:#9E9B96;
+  --accent:#6C4FF6;--accent-l:#EDE9FF;--accent-d:#5840d4;
+  --coral:#E8425A;--coral-l:#FDEDF0;
+  --green:#1D9E75;--green-l:#E1F5EE;
+  --amber:#BA7517;--amber-l:#FAEEDA;
+  --red:#DC2626;--red-l:#FEE2E2;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.04);
+  --shadow-lg:0 8px 32px rgba(0,0,0,0.10),0 2px 8px rgba(0,0,0,0.06);
+  --r:8px;--r2:12px;--r3:16px;--r4:20px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ── NAV ── */
+.nav{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:12px}
+.nav-brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.nav-logo{width:34px;height:34px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.nav-title{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;letter-spacing:-0.4px;white-space:nowrap}
+.nav-pill{font-size:10px;font-weight:700;background:var(--accent-l);color:var(--accent);padding:2px 8px;border-radius:99px;letter-spacing:0.6px;text-transform:uppercase}
+.nav-right{display:flex;align-items:center;gap:8px}
+.nav-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0}
+
+/* ── LAYOUT ── */
+.app{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:210px;background:var(--surface);border-right:1px solid var(--border);padding:12px 8px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+.sb-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);padding:10px 10px 4px;margin-top:4px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--r2);cursor:pointer;color:var(--text2);font-size:13px;font-weight:400;transition:all .15s;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif}
+.sb-item:hover{background:var(--surface2);color:var(--text)}
+.sb-item.active{background:var(--accent-l);color:var(--accent);font-weight:500}
+.sb-item .sb-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.sb-count{margin-left:auto;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text3);padding:1px 7px;border-radius:99px}
+.sb-item.active .sb-count{background:rgba(108,79,246,.15);color:var(--accent)}
+.sb-divider{height:1px;background:var(--border);margin:8px 4px}
+.main{flex:1;padding:28px;overflow-x:hidden;min-width:0}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r3);padding:18px 20px;box-shadow:var(--shadow)}
+.stat-label{font-size:11.5px;color:var(--text3);font-weight:500;display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.stat-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.stat-val{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;line-height:1;letter-spacing:-1.5px;color:var(--text)}
+.stat-sub{font-size:11.5px;color:var(--text3);margin-top:6px}
+
+/* ── PAGE HEADER ── */
+.ph{margin-bottom:24px}
+.ph h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;letter-spacing:-0.6px;line-height:1.2}
+.ph p{color:var(--text2);font-size:13.5px;margin-top:4px}
+.ph-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:var(--r2);font-size:13.5px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .18s;white-space:nowrap;text-decoration:none}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-d);transform:translateY(-1px);box-shadow:0 6px 20px rgba(108,79,246,.3)}
+.btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--surface2);transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:var(--r)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);padding:6px 11px;font-size:12px;border-radius:var(--r)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-danger{background:var(--red-l);color:var(--red);border:none;padding:6px 11px;font-size:12px;border-radius:var(--r)}
+.btn-danger:hover{background:#fecaca}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.cta-row .btn{padding:13px 22px;font-size:14px}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:180px;max-width:340px}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}
+.search-input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--border2);border-radius:var(--r2);font-size:13px;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);outline:none;transition:border .15s}
+.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,79,246,.1)}
+.search-input::placeholder{color:var(--text3)}
+.filter-sel{padding:9px 14px;border:1px solid var(--border2);border-radius:var(--r2);font-size:13px;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);outline:none;cursor:pointer;appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239E9B96' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+
+/* ── BOARDS ── */
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.board-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.board-title{font-family:'Syne',sans-serif;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.board-count{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text3);padding:2px 8px;border-radius:99px}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r3);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);transition:all .2s;cursor:default}
+.card:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px);border-color:var(--border2)}
+.card-top{display:flex;align-items:flex-start;gap:11px;margin-bottom:12px}
+.avatar{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#fff;flex-shrink:0}
+.avatar-sm{width:36px;height:36px;border-radius:50%;font-size:12px}
+.card-info{flex:1;min-width:0}
+.card-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-sub{font-size:12px;color:var(--text3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text2);background:var(--surface2);padding:3px 8px;border-radius:99px;border:1px solid var(--border)}
+.chip-icon{font-size:11px}
+.card-note{font-size:12px;color:var(--text3);font-style:italic;background:var(--surface2);padding:8px 10px;border-radius:var(--r);margin-top:10px}
+.card-footer{display:flex;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap}
+.card-footer .spacer{margin-left:auto}
+
+/* ── STATUS BADGE ── */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.badge-prospect{background:var(--amber-l);color:var(--amber)}
+.badge-contact{background:var(--accent-l);color:var(--accent)}
+.badge-qualifie{background:var(--green-l);color:var(--green)}
+.badge-perdu{background:var(--red-l);color:var(--red)}
+
+/* ── LINKS ── */
+.contact-link{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text2);text-decoration:none;background:var(--surface2);padding:3px 8px;border-radius:99px;border:1px solid var(--border);transition:all .15s}
+.contact-link:hover{color:var(--accent);background:var(--accent-l);border-color:rgba(108,79,246,.2)}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:48px 24px;color:var(--text3)}
+.empty-icon{font-size:40px;display:block;margin-bottom:12px}
+.empty strong{display:block;font-size:15px;color:var(--text2);font-weight:500;margin-bottom:4px}
+.empty p{font-size:12.5px}
+
+/* ── MODAL ── */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.backdrop.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--r4);width:100%;max-width:500px;box-shadow:0 24px 80px rgba(0,0,0,.18);max-height:92vh;overflow-y:auto;animation:modalIn .22s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:24px 24px 0}
+.modal-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700}
+.modal-close{width:32px;height:32px;border-radius:var(--r);background:var(--surface2);border:none;cursor:pointer;font-size:16px;color:var(--text2);display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.modal-close:hover{background:var(--red-l);color:var(--red)}
+.modal-body{padding:20px 24px 24px}
+
+/* ── FORM ── */
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px}
+.fg label span{color:var(--coral)}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:var(--r);font-size:13.5px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--surface);outline:none;transition:all .15s}
+.fg select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239E9B96' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;cursor:pointer}
+.fg textarea{resize:vertical;min-height:80px}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,79,246,.1)}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--text3)}
+.fg input.err{border-color:var(--coral)}
+.fg .err-msg{font-size:11.5px;color:var(--coral);margin-top:4px;display:none}
+.fg.has-err .err-msg{display:block}
+.fg.has-err input,.fg.has-err select{border-color:var(--coral)}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
+
+/* ── CONFIRM ── */
+.confirm-modal{max-width:360px;text-align:center;padding:32px}
+.confirm-icon{width:56px;height:56px;background:var(--red-l);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px}
+.confirm-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:8px}
+.confirm-text{font-size:13px;color:var(--text2);margin-bottom:24px;line-height:1.6}
+.confirm-btns{display:flex;gap:10px}
+.confirm-btns button{flex:1;padding:11px;border-radius:var(--r2);font-size:13.5px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn-cancel{background:var(--surface2);color:var(--text)}
+.btn-cancel:hover{background:var(--surface3)}
+.btn-del{background:var(--red);color:#fff}
+.btn-del:hover{background:#b91c1c}
+
+/* ── TOAST ── */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#1A1A1A;color:#fff;padding:12px 16px;border-radius:var(--r2);font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;box-shadow:0 8px 32px rgba(0,0,0,.2);max-width:300px;animation:toastIn .28s ease;pointer-events:none}
+.toast.success{background:#064e3b}
+.toast.error{background:#7f1d1d}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TAG ── */
+.tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--text2);background:var(--surface2);border:1px solid var(--border);padding:2px 8px;border-radius:99px}
+
+/* ── AVATAR COLORS ── */
+.av-0{background:#6C4FF6}.av-1{background:#E8425A}.av-2{background:#1D9E75}.av-3{background:#BA7517}.av-4{background:#185FA5}.av-5{background:#7C3AED}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{display:none}
+  .main{padding:16px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .boards{grid-template-columns:1fr}
+  .fg-row{grid-template-columns:1fr}
+  .stat-val{font-size:28px}
+}
+@media(max-width:520px){
+  .stats{grid-template-columns:1fr 1fr}
+  .ph h1{font-size:22px}
+  .nav-title{font-size:15px}
+  .cta-row .btn{flex:1;justify-content:center}
+}
+
+/* ── GRID LIST ── */
+.grid-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+
+/* ── DECIDEURS IN COMPANY CARD ── */
+.company-decideurs{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.company-decideurs-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.company-decideurs-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;display:flex;align-items:center;gap:5px}
+.decideur-mini{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:var(--r);background:var(--surface2);margin-bottom:5px;transition:all .15s;cursor:default}
+.decideur-mini:last-child{margin-bottom:0}
+.decideur-mini:hover{background:var(--surface3)}
+.decideur-mini-av{width:28px;height:28px;border-radius:50%;background:var(--accent-l);color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:10px;flex-shrink:0}
+.decideur-mini-info{flex:1;min-width:0}
+.decideur-mini-name{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.decideur-mini-tags{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.decideur-mini-actions{display:flex;gap:3px;flex-shrink:0;opacity:0;transition:opacity .15s}
+.decideur-mini:hover .decideur-mini-actions{opacity:1}
+.decideur-mini-btn{width:24px;height:24px;border-radius:6px;border:none;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.decideur-mini-edit{background:var(--surface);color:var(--text2)}
+.decideur-mini-edit:hover{background:var(--accent-l);color:var(--accent)}
+.decideur-mini-del{background:var(--surface);color:var(--text3)}
+.decideur-mini-del:hover{background:var(--red-l);color:var(--red)}
+.decideur-mini-phone{font-size:11px;color:var(--text3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.decideur-mini-open{background:var(--surface);color:var(--text2)}
+.decideur-mini-open:hover{background:var(--accent-l);color:var(--accent)}
+
+/* ── FICHE POP-UP ── */
+.fiche-modal{max-width:600px}
+.fiche-header{display:flex;align-items:center;gap:16px;padding:24px 24px 16px;border-bottom:1px solid var(--border)}
+.fiche-avatar{width:56px;height:56px;border-radius:var(--r2);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#fff;flex-shrink:0}
+.fiche-avatar-round{border-radius:50%}
+.fiche-hd-info{flex:1;min-width:0}
+.fiche-hd-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-0.4px}
+.fiche-hd-sub{font-size:13px;color:var(--text3);margin-top:2px}
+.fiche-body{padding:20px 24px}
+.fiche-section{margin-bottom:20px}
+.fiche-section-title{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.fiche-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.fiche-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fiche-field{background:var(--surface2);border-radius:var(--r);padding:10px 12px}
+.fiche-field-label{font-size:10.5px;color:var(--text3);font-weight:500;margin-bottom:3px;text-transform:uppercase;letter-spacing:0.5px}
+.fiche-field-val{font-size:13.5px;color:var(--text);font-weight:500}
+.fiche-field-val a{color:var(--accent);text-decoration:none}
+.fiche-field-val a:hover{text-decoration:underline}
+.fiche-field.full{grid-column:1/-1}
+.fiche-decideurs-list{display:flex;flex-direction:column;gap:6px}
+.fiche-d-row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface2);border-radius:var(--r);cursor:pointer;transition:all .15s}
+.fiche-d-row:hover{background:var(--accent-l)}
+.fiche-d-av{width:30px;height:30px;border-radius:50%;background:var(--accent-l);color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;flex-shrink:0}
+.fiche-d-info{flex:1;min-width:0}
+.fiche-d-name{font-size:13px;font-weight:500}
+.fiche-d-phone{font-size:11.5px;color:var(--text3)}
+
+/* ── COMMENTAIRES ── */
+.comments-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:200px;overflow-y:auto}
+.comment-item{background:var(--surface2);border-radius:var(--r);padding:10px 12px;border-left:3px solid var(--accent-l)}
+.comment-item:first-child{border-left-color:var(--accent)}
+.comment-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.comment-date{font-size:10.5px;color:var(--text3);font-weight:500}
+.comment-del{background:none;border:none;cursor:pointer;font-size:11px;color:var(--text3);padding:0;line-height:1}
+.comment-del:hover{color:var(--red)}
+.comment-text{font-size:13px;color:var(--text);line-height:1.5}
+.comment-input-row{display:flex;gap:8px}
+.comment-input-row input{flex:1;padding:8px 12px;border:1px solid var(--border2);border-radius:var(--r);font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--surface);outline:none;transition:border .15s}
+.comment-input-row input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,79,246,.1)}
+.comment-input-row button{padding:8px 14px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;white-space:nowrap;transition:background .15s}
+.comment-input-row button:hover{background:var(--accent-d)}
+.fiche-footer{display:flex;gap:8px;padding:16px 24px;border-top:1px solid var(--border);background:var(--surface2);border-radius:0 0 var(--r4) var(--r4)}
+.card-clickable{cursor:pointer}
+.card-clickable:hover .card-name{color:var(--accent)}
+
+/* ── SKELETON ── */
+.skel{background:linear-gradient(90deg,var(--surface2) 25%,var(--surface3) 50%,var(--surface2) 75%);background-size:200%;animation:sk 1.4s infinite;border-radius:var(--r)}
+@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+
+/* ── MOBILE NAV BAR ── */
+@media(max-width:900px){
+  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);z-index:90;height:60px}
+  .mn-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-size:10px;color:var(--text3);font-weight:500;transition:color .15s;border:none;background:none;font-family:'DM Sans',sans-serif;padding:8px 0}
+  .mn-item.active{color:var(--accent)}
+  .mn-icon{font-size:20px}
+  .main{padding-bottom:76px}
+}
+@media(min-width:901px){.mobile-nav{display:none}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">🎯</div>
+    <span class="nav-title">Tableau de Chasse</span>
+    <span class="nav-pill">CRM</span>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-secondary btn-sm" onclick="exportCSV('companies')" style="display:none" id="nav-export">📤 Export</button>
+    <div class="nav-avatar">A</div>
+  </div>
+</nav>
+
+<!-- LAYOUT -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-label">Navigation</div>
+    <button class="sb-item active" id="sb-dashboard" onclick="setView('dashboard')">
+      <span class="sb-icon">🏠</span> Tableau de bord
+    </button>
+    <button class="sb-item" id="sb-companies" onclick="setView('companies')">
+      <span class="sb-icon">🏢</span> Entreprises
+      <span class="sb-count" id="sbc-companies">0</span>
+    </button>
+    <button class="sb-item" id="sb-decideurs" onclick="setView('decideurs')">
+      <span class="sb-icon">👤</span> Décideurs
+      <span class="sb-count" id="sbc-decideurs">0</span>
+    </button>
+    <div class="sb-divider"></div>
+    <div class="sb-label">Outils</div>
+    <button class="sb-item" onclick="manualSync()"><span class="sb-icon">🔄</span> Synchroniser</button>
+    <button class="sb-item" onclick="exportCSV('companies')"><span class="sb-icon">📤</span> Export entreprises</button>
+    <button class="sb-item" onclick="exportCSV('decideurs')"><span class="sb-icon">📋</span> Export décideurs</button>
+    <button class="sb-item" onclick="openImport()"><span class="sb-icon">📥</span> Importer CSV</button>
+    <div class="sb-divider"></div>
+    <button class="sb-item" onclick="clearAll()" style="color:var(--red)"><span class="sb-icon">🗑️</span> Vider les données</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main-content">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div id="view-dashboard">
+      <div class="ph">
+        <div class="ph-row">
+          <div>
+            <h1>Tableau de Chasse 🎯</h1>
+            <p>Vue d'ensemble de votre base de prospection</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label"><div class="stat-dot" style="background:var(--accent)"></div>Entreprises</div>
+          <div class="stat-val" id="s-companies">0</div>
+          <div class="stat-sub">📈 Base de prospection</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label"><div class="stat-dot" style="background:var(--coral)"></div>Décideurs</div>
+          <div class="stat-val" id="s-decideurs">0</div>
+          <div class="stat-sub">👥 Contacts enregistrés</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label"><div class="stat-dot" style="background:var(--green)"></div>Qualifiés</div>
+          <div class="stat-val" id="s-qualified">0</div>
+          <div class="stat-sub">✅ En cours de closing</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label"><div class="stat-dot" style="background:var(--amber)"></div>Ratio</div>
+          <div class="stat-val" id="s-ratio">0</div>
+          <div class="stat-sub">📊 Décideurs / entreprise</div>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn btn-primary" onclick="openModal('company')">➕ Ajouter une entreprise</button>
+        <button class="btn btn-secondary" onclick="openModal('decideur')">👤 Ajouter un décideur</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" id="q-dash" placeholder="Rechercher…" oninput="render()">
+        </div>
+        <select class="filter-sel" id="f-dash" onchange="render()">
+          <option value="">Tous les statuts</option>
+          <option value="prospect">🟡 Prospect</option>
+          <option value="contact">🟣 Contacté</option>
+          <option value="qualifie">🟢 Qualifié</option>
+          <option value="perdu">🔴 Perdu</option>
+        </select>
+      </div>
+
+      <div class="boards">
+        <div>
+          <div class="board-hd">
+            <div class="board-title">🏢 Entreprises <span class="board-count" id="bc-companies">0</span></div>
+            <button class="btn btn-ghost btn-sm" onclick="openModal('company')">+ Ajouter</button>
+          </div>
+          <div id="board-companies"></div>
+        </div>
+        <div>
+          <div class="board-hd">
+            <div class="board-title">👤 Décideurs <span class="board-count" id="bc-decideurs">0</span></div>
+            <button class="btn btn-ghost btn-sm" onclick="openModal('decideur')">+ Ajouter</button>
+          </div>
+          <div id="board-decideurs"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ COMPANIES ══ -->
+    <div id="view-companies" style="display:none">
+      <div class="ph">
+        <div class="ph-row">
+          <div><h1>Entreprises 🏢</h1><p>Gérez votre base de données entreprises</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-secondary btn-sm" onclick="exportCSV('companies')">📤 CSV</button>
+            <button class="btn btn-primary" onclick="openModal('company')">➕ Nouvelle</button>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" id="q-companies" placeholder="Rechercher…" oninput="render()">
+        </div>
+        <select class="filter-sel" id="f-companies" onchange="render()">
+          <option value="">Tous les statuts</option>
+          <option value="prospect">🟡 Prospect</option>
+          <option value="contact">🟣 Contacté</option>
+          <option value="qualifie">🟢 Qualifié</option>
+          <option value="perdu">🔴 Perdu</option>
+        </select>
+      </div>
+      <div id="list-companies"></div>
+    </div>
+
+    <!-- ══ DECIDEURS ══ -->
+    <div id="view-decideurs" style="display:none">
+      <div class="ph">
+        <div class="ph-row">
+          <div><h1>Décideurs 👤</h1><p>Gérez vos contacts et décideurs</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-secondary btn-sm" onclick="exportCSV('decideurs')">📤 CSV</button>
+            <button class="btn btn-primary" onclick="openModal('decideur')">➕ Nouveau</button>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" id="q-decideurs" placeholder="Rechercher…" oninput="render()">
+        </div>
+        <select class="filter-sel" id="f-decideurs" onchange="render()">
+          <option value="">Tous les statuts</option>
+          <option value="prospect">🟡 Prospect</option>
+          <option value="contact">🟣 Contacté</option>
+          <option value="qualifie">🟢 Qualifié</option>
+          <option value="perdu">🔴 Perdu</option>
+        </select>
+      </div>
+      <div id="list-decideurs"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav">
+  <button class="mn-item active" id="mn-dashboard" onclick="setView('dashboard')">
+    <span class="mn-icon">🏠</span>Accueil
+  </button>
+  <button class="mn-item" id="mn-companies" onclick="setView('companies')">
+    <span class="mn-icon">🏢</span>Entreprises
+  </button>
+  <button class="mn-item" id="mn-decideurs" onclick="setView('decideurs')">
+    <span class="mn-icon">👤</span>Décideurs
+  </button>
+  <button class="mn-item" onclick="openModal('company')">
+    <span class="mn-icon">➕</span>Ajouter
+  </button>
+</nav>
+
+<!-- ══ MODAL ENTREPRISE ══ -->
+<div class="backdrop" id="modal-company" onclick="backdropClick(event,'company')">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="modal-company-title">🏢 Ajouter une entreprise</div>
+      <button class="modal-close" onclick="closeModal('company')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg" id="fg-c-nom">
+        <label>Nom de l'entreprise <span>*</span></label>
+        <input id="c-nom" placeholder="Ex: Acme Corp" oninput="clearErr('fg-c-nom')">
+        <div class="err-msg">Ce champ est requis</div>
+      </div>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Numéro de standard</label>
+          <input id="c-tel" placeholder="+33 1 23 45 67 89">
+        </div>
+        <div class="fg" id="fg-c-email">
+          <label>Adresse email</label>
+          <input id="c-email" type="email" placeholder="contact@entreprise.fr" oninput="clearErr('fg-c-email')">
+          <div class="err-msg">Email invalide</div>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Adresse postale</label>
+        <input id="c-adresse" placeholder="12 rue de la Paix, 75001 Paris">
+      </div>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Nombre de salariés</label>
+          <input id="c-salaries" type="number" min="1" placeholder="150">
+        </div>
+        <div class="fg">
+          <label>Statut</label>
+          <select id="c-statut">
+            <option value="prospect">🟡 Prospect</option>
+            <option value="contact">🟣 Contacté</option>
+            <option value="qualifie">🟢 Qualifié</option>
+            <option value="perdu">🔴 Perdu</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Tags <small style="color:var(--text3)">(séparés par virgule)</small></label>
+        <input id="c-tags" placeholder="SaaS, B2B, PME, Logistique">
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
+          <span style="font-size:11px;color:var(--text3)">Suggestions :</span>
+          <span class="tag" style="cursor:pointer" onclick="addTag('c-tags','Logistique')">🚛 Logistique</span>
+          <span class="tag" style="cursor:pointer" onclick="addTag('c-tags','SaaS')">💻 SaaS</span>
+          <span class="tag" style="cursor:pointer" onclick="addTag('c-tags','B2B')">🤝 B2B</span>
+          <span class="tag" style="cursor:pointer" onclick="addTag('c-tags','PME')">🏭 PME</span>
+          <span class="tag" style="cursor:pointer" onclick="addTag('c-tags','Industrie')">⚙️ Industrie</span>
+          <span class="tag" style="cursor:pointer" onclick="addTag('c-tags','Startup')">🚀 Startup</span>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Notes internes</label>
+        <textarea id="c-notes" placeholder="Notes sur cette entreprise..."></textarea>
+      </div>
+      <input type="hidden" id="c-edit-id">
+      <div class="form-footer">
+        <button class="btn btn-secondary" onclick="closeModal('company')">Annuler</button>
+        <button class="btn btn-primary" onclick="saveCompany()">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL DÉCIDEUR ══ -->
+<div class="backdrop" id="modal-decideur" onclick="backdropClick(event,'decideur')">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="modal-decideur-title">👤 Ajouter un décideur</div>
+      <button class="modal-close" onclick="closeModal('decideur')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg-row">
+        <div class="fg" id="fg-d-prenom">
+          <label>Prénom <span>*</span></label>
+          <input id="d-prenom" placeholder="Jean" oninput="clearErr('fg-d-prenom')">
+          <div class="err-msg">Requis</div>
+        </div>
+        <div class="fg" id="fg-d-nom">
+          <label>Nom <span>*</span></label>
+          <input id="d-nom" placeholder="Dupont" oninput="clearErr('fg-d-nom')">
+          <div class="err-msg">Requis</div>
+        </div>
+      </div>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Téléphone professionnel</label>
+          <input id="d-tel-pro" placeholder="+33 6 12 34 56 78">
+        </div>
+        <div class="fg">
+          <label>Téléphone personnel</label>
+          <input id="d-tel-perso" placeholder="+33 7 89 01 23 45">
+        </div>
+      </div>
+      <div class="fg">
+        <label>Lien LinkedIn</label>
+        <input id="d-linkedin" placeholder="https://linkedin.com/in/...">
+      </div>
+      <div class="fg" id="fg-d-company">
+        <label>Entreprise associée <span>*</span></label>
+        <select id="d-company" oninput="clearErr('fg-d-company')">
+          <option value="">— Sélectionner —</option>
+        </select>
+        <div class="err-msg">Veuillez sélectionner une entreprise</div>
+      </div>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Statut</label>
+          <select id="d-statut">
+            <option value="prospect">🟡 Prospect</option>
+            <option value="contact">🟣 Contacté</option>
+            <option value="qualifie">🟢 Qualifié</option>
+            <option value="perdu">🔴 Perdu</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Tags <small style="color:var(--text3)">(virgule)</small></label>
+          <input id="d-tags" placeholder="CEO, DRH">
+        </div>
+      </div>
+      <div class="fg">
+        <label>Notes</label>
+        <textarea id="d-notes" placeholder="Notes sur ce décideur..."></textarea>
+      </div>
+      <input type="hidden" id="d-edit-id">
+      <div class="form-footer">
+        <button class="btn btn-secondary" onclick="closeModal('decideur')">Annuler</button>
+        <button class="btn btn-primary" onclick="saveDecideur()">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL CONFIRM ══ -->
+<div class="backdrop" id="modal-confirm">
+  <div class="modal">
+    <div class="confirm-modal">
+      <div class="confirm-icon">🗑️</div>
+      <div class="confirm-title" id="confirm-title">Supprimer ?</div>
+      <div class="confirm-text" id="confirm-text">Cette action est irréversible.</div>
+      <div class="confirm-btns">
+        <button class="btn-cancel" onclick="closeModal('confirm')">Annuler</button>
+        <button class="btn-del" id="confirm-ok">Supprimer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL IMPORT ══ -->
+<div class="backdrop" id="modal-import" onclick="backdropClick(event,'import')">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">📥 Importer des données</div>
+      <button class="modal-close" onclick="closeModal('import')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:16px">Importez un fichier CSV exporté depuis ce CRM ou créé avec le format ci-dessous.</p>
+      <div style="background:var(--surface2);border-radius:var(--r);padding:12px;font-size:12px;color:var(--text2);margin-bottom:16px;font-family:monospace">
+        <strong>Format entreprises :</strong><br>
+        Nom,Téléphone,Email,Adresse,Salariés,Statut,Tags,Notes
+      </div>
+      <div class="fg">
+        <label>Type de données</label>
+        <select id="import-type">
+          <option value="companies">Entreprises</option>
+          <option value="decideurs">Décideurs</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Fichier CSV</label>
+        <input type="file" id="import-file" accept=".csv" style="padding:6px">
+      </div>
+      <div class="form-footer">
+        <button class="btn btn-secondary" onclick="closeModal('import')">Annuler</button>
+        <button class="btn btn-primary" onclick="importCSV()">📥 Importer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div id="toasts"></div>
+
+<!-- ══ MODAL FICHE ══ -->
+<div class="backdrop" id="modal-fiche" onclick="backdropClick(event,'fiche')">
+  <div class="modal fiche-modal">
+    <div class="fiche-header">
+      <div class="fiche-avatar" id="fiche-avatar"></div>
+      <div class="fiche-hd-info">
+        <div class="fiche-hd-name" id="fiche-name"></div>
+        <div class="fiche-hd-sub" id="fiche-sub"></div>
+      </div>
+      <span id="fiche-badge"></span>
+      <button class="modal-close" onclick="closeModal('fiche')">✕</button>
+    </div>
+    <div class="fiche-body" id="fiche-body"></div>
+    <div class="fiche-footer" id="fiche-footer"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CONFIGURATION GOOGLE SHEETS
+// ═══════════════════════════════════════════════════════
+// 👇 COLLEZ ICI L'URL de votre Google Apps Script (étape 3 du guide)
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwxX1JAnuyOijeVx5L66hWr01CtcKVYcA0uwXqMTB19d3dHgNTdPPufd-065CAnK5M1/exec'
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+const STORAGE_KEY = 'tdc-crm-v2'
+
+let state = {
+  companies: [],
+  decideurs: [],
+  comments: [],
+  nextCId: 1,
+  nextDId: 1,
+  nextComId: 1,
+}
+
+// ─── Indicateur de sync ───────────────────────────────
+function showSyncBar(msg, type) {
+  let bar = document.getElementById('sync-bar')
+  if (!bar) {
+    bar = document.createElement('div')
+    bar.id = 'sync-bar'
+    bar.style.cssText = 'position:fixed;bottom:72px;left:50%;transform:translateX(-50%);z-index:9999;padding:9px 20px;border-radius:99px;font-size:13px;font-weight:500;font-family:DM Sans,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.15);transition:opacity .3s;pointer-events:none'
+    document.body.appendChild(bar)
+  }
+  const colors = { sync: '#6C4FF6', ok: '#1D9E75', err: '#DC2626', warn: '#BA7517' }
+  bar.style.background = colors[type] || colors.sync
+  bar.style.color = '#fff'
+  bar.style.opacity = '1'
+  bar.textContent = msg
+  if (type === 'ok') setTimeout(() => { bar.style.opacity = '0' }, 2500)
+}
+
+// ─── localStorage (cache local) ──────────────────────
+function saveLocal() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)) } catch(e) {}
+}
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (raw) { const saved = JSON.parse(raw); state = { ...state, ...saved }; return true }
+  } catch(e) {}
+  return false
+}
+
+// ─── Google Sheets sync ──────────────────────────────
+async function syncFromSheets() {
+  if (!APPS_SCRIPT_URL) return false
+  try {
+    showSyncBar('🔄 Synchronisation…', 'sync')
+    const res = await fetch(APPS_SCRIPT_URL + '?action=get', { method: 'GET' })
+    const data = await res.json()
+    if (data && data.companies !== undefined) {
+      state = { ...state, ...data }
+      saveLocal()
+      showSyncBar('✅ Données synchronisées', 'ok')
+      return true
+    }
+  } catch(e) {
+    showSyncBar('⚠️ Mode hors-ligne (cache local)', 'warn')
+  }
+  return false
+}
+
+async function syncToSheets() {
+  saveLocal()
+  if (!APPS_SCRIPT_URL) return
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ action: 'set', data: state })
+    })
+    showSyncBar('✅ Sauvegardé dans Google Sheets', 'ok')
+  } catch(e) {
+    showSyncBar('⚠️ Sauvegarde locale uniquement', 'warn')
+  }
+}
+
+// ─── loadState & saveState (points d'entrée) ─────────
+async function loadState() {
+  const hasCache = loadLocal()
+  if (hasCache) { render(); updateStats() }
+  const synced = await syncFromSheets()
+  if (!synced && !hasCache) seedDemo()
+  render(); updateStats()
+}
+
+function saveState() {
+  syncToSheets()
+}
+
+function seedDemo() {
+  state.companies = [
+    { id:1, nom:'TechVision SAS', tel:'+33 1 42 00 01 02', email:'contact@techvision.fr', adresse:'15 rue de la Tech, 75008 Paris', salaries:320, statut:'qualifie', tags:'SaaS,B2B,Tech', notes:'Rencontré au salon LeWeb', createdAt: Date.now()-86400000*10 },
+    { id:2, nom:'Groupe Meridian', tel:'+33 1 55 66 77 88', email:'info@meridian-group.fr', adresse:'8 av. des Champs, 75016 Paris', salaries:1200, statut:'contact', tags:'Industrie,Logistique,Grand compte', notes:'RDV prévu prochainement', createdAt: Date.now()-86400000*5 },
+    { id:3, nom:'Startup Nexus', tel:'+33 6 30 40 50 60', email:'hello@nexus.io', adresse:'22 rue Oberkampf, 75011 Paris', salaries:45, statut:'prospect', tags:'Startup,AI,PME', notes:'', createdAt: Date.now()-86400000*2 },
+  ]
+  state.decideurs = [
+    { id:1, prenom:'Sophie', nom:'Martin', telPro:'+33 6 12 34 56 78', telPerso:'+33 7 11 22 33 44', linkedin:'https://linkedin.com/in/sophie-martin', companyId:1, statut:'qualifie', tags:'CEO,Co-founder', notes:'Très réactive par email', createdAt: Date.now()-86400000*9 },
+    { id:2, prenom:'Thomas', nom:'Lebrun', telPro:'+33 6 98 76 54 32', telPerso:'', linkedin:'https://linkedin.com/in/thomas-lebrun', companyId:1, statut:'contact', tags:'CTO', notes:'À convaincre côté technique', createdAt: Date.now()-86400000*8 },
+    { id:3, prenom:'Isabelle', nom:'Fontaine', telPro:'+33 1 55 66 77 99', telPerso:'+33 6 55 44 33 22', linkedin:'', companyId:2, statut:'contact', tags:'DRH', notes:'', createdAt: Date.now()-86400000*4 },
+    { id:4, prenom:'Marc', nom:'Durand', telPro:'+33 6 77 88 99 00', telPerso:'', linkedin:'https://linkedin.com/in/marc-durand', companyId:3, statut:'prospect', tags:'CEO', notes:'Intéressé par notre offre', createdAt: Date.now()-86400000*1 },
+  ]
+  state.comments = [
+    { id:1, entityType:'company', entityId:1, text:'Premier contact établi lors du salon LeWeb. Très bon accueil.', createdAt: Date.now()-86400000*10 },
+    { id:2, entityType:'decideur', entityId:1, text:'Sophie a rappelé — elle veut une démo la semaine prochaine.', createdAt: Date.now()-86400000*3 },
+    { id:3, entityType:'company', entityId:2, text:'Envoyé la plaquette commerciale par email.', createdAt: Date.now()-86400000*4 },
+  ]
+  state.nextCId = 4
+  state.nextDId = 5
+  state.nextComId = 4
+  saveState()
+}
+
+// ═══════════════════════════════════════════════════════
+// VIEW
+// ═══════════════════════════════════════════════════════
+let currentView = 'dashboard'
+
+function setView(v) {
+  currentView = v
+  ;['dashboard','companies','decideurs'].forEach(id => {
+    document.getElementById('view-'+id).style.display = id===v ? 'block' : 'none'
+  })
+  document.querySelectorAll('.sb-item').forEach(el => el.classList.remove('active'))
+  const sb = document.getElementById('sb-'+v)
+  if(sb) sb.classList.add('active')
+  document.querySelectorAll('.mn-item').forEach(el => el.classList.remove('active'))
+  const mn = document.getElementById('mn-'+v)
+  if(mn) mn.classList.add('active')
+  render()
+}
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+function ini(name){ return (name||'').split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2) }
+function avColor(id){ return 'av-'+(id%6) }
+function tags(str){ return (str||'').split(',').map(t=>t.trim()).filter(Boolean) }
+function getQ(){
+  if(currentView==='dashboard') return (document.getElementById('q-dash')||{}).value||''
+  if(currentView==='companies') return (document.getElementById('q-companies')||{}).value||''
+  if(currentView==='decideurs') return (document.getElementById('q-decideurs')||{}).value||''
+  return ''
+}
+function getF(){
+  if(currentView==='dashboard') return (document.getElementById('f-dash')||{}).value||''
+  if(currentView==='companies') return (document.getElementById('f-companies')||{}).value||''
+  if(currentView==='decideurs') return (document.getElementById('f-decideurs')||{}).value||''
+  return ''
+}
+function companyById(id){ return state.companies.find(c=>c.id===id) }
+function decideursByCompany(cid){ return state.decideurs.filter(d=>d.companyId===cid) }
+function statusBadge(s){
+  const m={prospect:'badge-prospect 🟡 Prospect',contact:'badge-contact 🟣 Contacté',qualifie:'badge-qualifie 🟢 Qualifié',perdu:'badge-perdu 🔴 Perdu'}
+  const parts=(m[s]||m.prospect).split(' ')
+  const cls=parts[0]; const label=parts.slice(1).join(' ')
+  return `<span class="badge ${cls}">${label}</span>`
+}
+function tagsHTML(str){ return tags(str).map(t=>`<span class="tag">${t}</span>`).join('') }
+function fmtDate(ts){ return new Date(ts).toLocaleDateString('fr-FR') }
+
+// ═══════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════
+function updateStats(){
+  const nc = state.companies.length
+  const nd = state.decideurs.length
+  const nq = state.decideurs.filter(d=>d.statut==='qualifie').length
+  const ratio = nc > 0 ? (nd/nc).toFixed(1) : '0'
+  document.getElementById('s-companies').textContent = nc
+  document.getElementById('s-decideurs').textContent = nd
+  document.getElementById('s-qualified').textContent = nq
+  document.getElementById('s-ratio').textContent = ratio
+  document.getElementById('sbc-companies').textContent = nc
+  document.getElementById('sbc-decideurs').textContent = nd
+}
+
+function filterCompanies(){
+  const q = getQ().toLowerCase()
+  const f = getF()
+  return state.companies.filter(c=>{
+    const mq = !q || c.nom.toLowerCase().includes(q) || (c.email||'').toLowerCase().includes(q) || (c.tags||'').toLowerCase().includes(q)
+    const mf = !f || c.statut === f
+    return mq && mf
+  })
+}
+
+function filterDecideurs(){
+  const q = getQ().toLowerCase()
+  const f = getF()
+  return state.decideurs.filter(d=>{
+    const full = `${d.prenom} ${d.nom}`.toLowerCase()
+    const mq = !q || full.includes(q) || (d.telPro||'').includes(q) || (d.tags||'').toLowerCase().includes(q)
+    const mf = !f || d.statut === f
+    return mq && mf
+  })
+}
+
+function companyCardHTML(c, compact=false){
+  const dc = decideursByCompany(c.id)
+  const col = avColor(c.id)
+  const tg = tagsHTML(c.tags)
+  const decideursBlock = dc.length > 0
+    ? `<div class="company-decideurs">
+        <div class="company-decideurs-hd">
+          <div class="company-decideurs-label">👤 Décideurs <span style="background:var(--accent-l);color:var(--accent);padding:1px 7px;border-radius:99px;font-size:10px">${dc.length}</span></div>
+        </div>
+        ${dc.map(d => {
+          const initials = ((d.prenom[0]||'')+(d.nom[0]||'')).toUpperCase()
+          const dtg = tags(d.tags).slice(0,2).join(', ')
+          const phoneDisplay = d.telPro || d.telPerso || ''
+          return `<div class="decideur-mini" onclick="event.stopPropagation();openFicheDecideur(${d.id})">
+            <div class="decideur-mini-av">${initials}</div>
+            <div class="decideur-mini-info">
+              <div class="decideur-mini-name">${esc(d.prenom)} ${esc(d.nom)}</div>
+              ${dtg ? `<div class="decideur-mini-tags">${esc(dtg)}</div>` : ''}
+              ${phoneDisplay ? `<div class="decideur-mini-phone">📞 ${esc(phoneDisplay)}</div>` : ''}
+            </div>
+            <div style="flex-shrink:0">${statusBadge(d.statut)}</div>
+            <div class="decideur-mini-actions">
+              <button class="decideur-mini-btn decideur-mini-edit" onclick="event.stopPropagation();editDecideur(${d.id})" title="Modifier">✏️</button>
+              <button class="decideur-mini-btn decideur-mini-del" onclick="event.stopPropagation();confirmDelete('decideur',${d.id})" title="Supprimer">🗑️</button>
+            </div>
+          </div>`
+        }).join('')}
+      </div>`
+    : ''
+  return `<div class="card card-clickable" onclick="openFicheCompany(${c.id})">
+    <div class="card-top">
+      <div class="avatar ${col}">${ini(c.nom)}</div>
+      <div class="card-info">
+        <div class="card-name">${esc(c.nom)}</div>
+        <div class="card-sub">${c.email ? esc(c.email) : '—'}</div>
+      </div>
+      ${statusBadge(c.statut)}
+    </div>
+    <div class="chips">
+      ${c.tel ? `<span class="chip"><span class="chip-icon">📞</span>${esc(c.tel)}</span>` : ''}
+      ${c.salaries ? `<span class="chip"><span class="chip-icon">👥</span>${c.salaries} sal.</span>` : ''}
+      ${tg}
+    </div>
+    ${c.notes ? `<div class="card-note">"${esc(c.notes)}"</div>` : ''}
+    ${decideursBlock}
+    <div class="card-footer">
+      <button class="btn btn-ghost" onclick="event.stopPropagation();editCompany(${c.id})">✏️ Modifier</button>
+      <button class="btn btn-ghost" onclick="event.stopPropagation();addDecideurForCompany(${c.id})">➕ Décideur</button>
+      <span class="spacer"></span>
+      <button class="btn btn-danger" onclick="event.stopPropagation();confirmDelete('company',${c.id})">🗑️</button>
+    </div>
+  </div>`
+}
+
+function decideurCardHTML(d){
+  const co = companyById(d.companyId)
+  const initials = ((d.prenom[0]||'')+(d.nom[0]||'')).toUpperCase()
+  const tg = tagsHTML(d.tags)
+  return `<div class="card card-clickable" onclick="openFicheDecideur(${d.id})">
+    <div class="card-top">
+      <div class="avatar avatar-sm" style="background:var(--accent-l);color:var(--accent);font-family:'Syne',sans-serif">${initials}</div>
+      <div class="card-info">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="card-name">${esc(d.prenom)} ${esc(d.nom)}</span>
+          ${statusBadge(d.statut)}
+        </div>
+        <div class="card-sub">🏢 ${co ? esc(co.nom) : '—'}</div>
+        ${tg ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${tg}</div>` : ''}
+      </div>
+      <div style="display:flex;gap:4px;flex-shrink:0">
+        <button class="btn btn-ghost" style="padding:5px 8px" onclick="event.stopPropagation();editDecideur(${d.id})">✏️</button>
+        <button class="btn btn-danger" style="padding:5px 8px" onclick="event.stopPropagation();confirmDelete('decideur',${d.id})">🗑️</button>
+      </div>
+    </div>
+    <div class="chips">
+      ${d.telPro ? `<a class="contact-link" href="tel:${d.telPro}">💼 ${esc(d.telPro)}</a>` : ''}
+      ${d.telPerso ? `<a class="contact-link" href="tel:${d.telPerso}">📱 ${esc(d.telPerso)}</a>` : ''}
+      ${d.linkedin ? `<a class="contact-link" href="${esc(d.linkedin)}" target="_blank" rel="noopener">🔗 LinkedIn</a>` : ''}
+    </div>
+    ${d.notes ? `<div class="card-note">"${esc(d.notes)}"</div>` : ''}
+  </div>`
+}
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
+
+function emptyState(icon, title, msg, btnLabel, btnAction){
+  return `<div class="empty"><span class="empty-icon">${icon}</span><strong>${title}</strong><p>${msg}</p>${btnLabel?`<button class="btn btn-primary" style="margin-top:16px" onclick="${btnAction}">${btnLabel}</button>`:''}</div>`
+}
+
+function render(){
+  updateStats()
+  if(currentView==='dashboard'){
+    const fc = filterCompanies()
+    const fd = filterDecideurs()
+    document.getElementById('bc-companies').textContent = fc.length
+    document.getElementById('bc-decideurs').textContent = fd.length
+    document.getElementById('board-companies').innerHTML = fc.length
+      ? fc.map(c=>companyCardHTML(c)).join('')
+      : emptyState('🏢','Aucune entreprise','Ajoutez votre première cible','➕ Ajouter',"openModal('company')")
+    document.getElementById('board-decideurs').innerHTML = fd.length
+      ? fd.map(d=>decideurCardHTML(d)).join('')
+      : emptyState('👤','Aucun décideur','Liez des contacts à vos entreprises','','')
+  }
+  if(currentView==='companies'){
+    const fc = filterCompanies()
+    document.getElementById('list-companies').innerHTML = fc.length
+      ? `<div class="grid-list">${fc.map(c=>companyCardHTML(c)).join('')}</div>`
+      : emptyState('🏢','Aucune entreprise','Commencez à prospecter !','➕ Ajouter',"openModal('company')")
+  }
+  if(currentView==='decideurs'){
+    const fd = filterDecideurs()
+    document.getElementById('list-decideurs').innerHTML = fd.length
+      ? `<div class="grid-list">${fd.map(d=>decideurCardHTML(d)).join('')}</div>`
+      : emptyState('👤','Aucun décideur','Ajoutez vos contacts clés','➕ Ajouter',"openModal('decideur')")
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════════════
+function openModal(type){
+  if(type==='decideur') fillCompanySelect()
+  document.getElementById('modal-'+type).classList.add('open')
+  document.body.style.overflow = 'hidden'
+}
+function closeModal(type){
+  document.getElementById('modal-'+type).classList.remove('open')
+  document.body.style.overflow = ''
+  if(type==='company') resetCompanyForm()
+  if(type==='decideur') resetDecideurForm()
+  if(type==='fiche') window._currentFiche = null
+}
+function backdropClick(e, type){ if(e.target===e.currentTarget) closeModal(type) }
+
+function fillCompanySelect(selectedId){
+  const sel = document.getElementById('d-company')
+  const cur = selectedId || sel.value
+  sel.innerHTML = '<option value="">— Sélectionner —</option>' +
+    state.companies.map(c=>`<option value="${c.id}" ${cur==c.id?'selected':''}>${esc(c.nom)}</option>`).join('')
+}
+
+// ═══════════════════════════════════════════════════════
+// FORM HELPERS
+// ═══════════════════════════════════════════════════════
+function clearErr(fgId){ const el=document.getElementById(fgId); if(el) el.classList.remove('has-err') }
+function showErr(fgId){ const el=document.getElementById(fgId); if(el) el.classList.add('has-err') }
+function val(id){ return (document.getElementById(id)||{}).value||'' }
+function setVal(id,v){ const el=document.getElementById(id); if(el) el.value=v||'' }
+
+function resetCompanyForm(){
+  ['c-nom','c-tel','c-email','c-adresse','c-salaries','c-tags','c-notes'].forEach(id=>setVal(id,''))
+  setVal('c-statut','prospect'); setVal('c-edit-id','')
+  document.getElementById('modal-company-title').textContent='🏢 Ajouter une entreprise'
+  ;['fg-c-nom','fg-c-email'].forEach(clearErr)
+}
+function resetDecideurForm(){
+  ['d-prenom','d-nom','d-tel-pro','d-tel-perso','d-linkedin','d-tags','d-notes'].forEach(id=>setVal(id,''))
+  setVal('d-statut','prospect'); setVal('d-company',''); setVal('d-edit-id','')
+  document.getElementById('modal-decideur-title').textContent='👤 Ajouter un décideur'
+  ;['fg-d-prenom','fg-d-nom','fg-d-company'].forEach(clearErr)
+}
+
+function validateEmail(e){ return !e || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) }
+
+// ═══════════════════════════════════════════════════════
+// SAVE COMPANY
+// ═══════════════════════════════════════════════════════
+function saveCompany(){
+  const nom=val('c-nom').trim()
+  const email=val('c-email').trim()
+  let ok=true
+  if(!nom){ showErr('fg-c-nom'); ok=false }
+  if(email && !validateEmail(email)){ showErr('fg-c-email'); ok=false }
+  if(!ok) return
+  const editId = val('c-edit-id')
+  const data = {
+    nom, tel:val('c-tel').trim(), email, adresse:val('c-adresse').trim(),
+    salaries: parseInt(val('c-salaries'))||null,
+    statut: val('c-statut'), tags:val('c-tags').trim(), notes:val('c-notes').trim()
+  }
+  if(editId){
+    const idx = state.companies.findIndex(c=>c.id==editId)
+    if(idx!==-1) state.companies[idx] = {...state.companies[idx],...data}
+    toast('✅ Entreprise mise à jour','success')
+  } else {
+    data.id = state.nextCId++
+    data.createdAt = Date.now()
+    state.companies.unshift(data)
+    toast('🎉 Entreprise ajoutée !','success')
+  }
+  saveState(); closeModal('company'); render()
+}
+
+function editCompany(id){
+  const c = state.companies.find(x=>x.id===id); if(!c) return
+  setVal('c-nom',c.nom); setVal('c-tel',c.tel); setVal('c-email',c.email)
+  setVal('c-adresse',c.adresse); setVal('c-salaries',c.salaries); setVal('c-statut',c.statut)
+  setVal('c-tags',c.tags); setVal('c-notes',c.notes); setVal('c-edit-id',id)
+  document.getElementById('modal-company-title').textContent="✏️ Modifier l'entreprise"
+  openModal('company')
+}
+
+// ═══════════════════════════════════════════════════════
+// SAVE DECIDEUR
+// ═══════════════════════════════════════════════════════
+function saveDecideur(){
+  const prenom=val('d-prenom').trim(), nom=val('d-nom').trim(), cid=val('d-company')
+  let ok=true
+  if(!prenom){ showErr('fg-d-prenom'); ok=false }
+  if(!nom){ showErr('fg-d-nom'); ok=false }
+  if(!cid){ showErr('fg-d-company'); ok=false }
+  if(!ok) return
+  const editId = val('d-edit-id')
+  const data = {
+    prenom, nom, telPro:val('d-tel-pro').trim(), telPerso:val('d-tel-perso').trim(),
+    linkedin:val('d-linkedin').trim(), companyId:parseInt(cid),
+    statut:val('d-statut'), tags:val('d-tags').trim(), notes:val('d-notes').trim()
+  }
+  if(editId){
+    const idx = state.decideurs.findIndex(d=>d.id==editId)
+    if(idx!==-1) state.decideurs[idx]={...state.decideurs[idx],...data}
+    toast('✅ Décideur mis à jour','success')
+  } else {
+    data.id = state.nextDId++
+    data.createdAt = Date.now()
+    state.decideurs.unshift(data)
+    toast('🎉 Décideur ajouté !','success')
+  }
+  saveState(); closeModal('decideur'); render()
+}
+
+function editDecideur(id){
+  const d = state.decideurs.find(x=>x.id===id); if(!d) return
+  fillCompanySelect(d.companyId)
+  setVal('d-prenom',d.prenom); setVal('d-nom',d.nom); setVal('d-tel-pro',d.telPro)
+  setVal('d-tel-perso',d.telPerso); setVal('d-linkedin',d.linkedin); setVal('d-statut',d.statut)
+  setVal('d-tags',d.tags); setVal('d-notes',d.notes); setVal('d-edit-id',id)
+  setTimeout(()=>setVal('d-company',d.companyId),20)
+  document.getElementById('modal-decideur-title').textContent="✏️ Modifier le décideur"
+  openModal('decideur')
+}
+
+function addDecideurForCompany(cid){
+  fillCompanySelect(cid)
+  setTimeout(()=>setVal('d-company',cid),20)
+  openModal('decideur')
+}
+
+// ═══════════════════════════════════════════════════════
+// DELETE
+// ═══════════════════════════════════════════════════════
+function confirmDelete(type, id){
+  const isC = type==='company'
+  const item = isC ? state.companies.find(c=>c.id===id) : state.decideurs.find(d=>d.id===id)
+  const name = isC ? item.nom : `${item.prenom} ${item.nom}`
+  document.getElementById('confirm-title').textContent = `Supprimer ${isC?'l\'entreprise':'le décideur'} ?`
+  document.getElementById('confirm-text').textContent = `"${name}" sera définitivement supprimé${isC?' ainsi que ses décideurs associés':''}.`
+  document.getElementById('confirm-ok').onclick = () => {
+    if(isC){
+      state.companies = state.companies.filter(c=>c.id!==id)
+      state.decideurs = state.decideurs.filter(d=>d.companyId!==id)
+      toast('🗑️ Entreprise supprimée','success')
+    } else {
+      state.decideurs = state.decideurs.filter(d=>d.id!==id)
+      toast('🗑️ Décideur supprimé','success')
+    }
+    saveState(); closeModal('confirm'); render()
+  }
+  document.getElementById('modal-confirm').classList.add('open')
+  document.body.style.overflow='hidden'
+}
+
+function clearAll(){
+  if(!confirm('⚠️ Supprimer TOUTES les données ? Cette action est irréversible.')) return
+  state.companies=[]; state.decideurs=[]; state.nextCId=1; state.nextDId=1
+  saveState(); render(); toast('🗑️ Données effacées','success')
+}
+
+// ═══════════════════════════════════════════════════════
+// EXPORT CSV
+// ═══════════════════════════════════════════════════════
+function exportCSV(type){
+  let rows, filename
+  if(type==='companies'){
+    rows = [['ID','Nom','Téléphone','Email','Adresse','Salariés','Statut','Tags','Notes','Nb Décideurs','Créé le']]
+    state.companies.forEach(c=>{
+      rows.push([c.id,c.nom,c.tel||'',c.email||'',c.adresse||'',c.salaries||'',c.statut||'',c.tags||'',c.notes||'',decideursByCompany(c.id).length,fmtDate(c.createdAt)])
+    })
+    filename='entreprises.csv'
+  } else {
+    rows = [['ID','Prénom','Nom','Tél Pro','Tél Perso','LinkedIn','Entreprise','Statut','Tags','Notes','Créé le']]
+    state.decideurs.forEach(d=>{
+      const co=companyById(d.companyId)
+      rows.push([d.id,d.prenom,d.nom,d.telPro||'',d.telPerso||'',d.linkedin||'',co?co.nom:'',d.statut||'',d.tags||'',d.notes||'',fmtDate(d.createdAt)])
+    })
+    filename='decideurs.csv'
+  }
+  const csv = '\uFEFF' + rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')
+  const blob = new Blob([csv],{type:'text/csv;charset=utf-8'})
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a'); a.href=url; a.download=filename; a.click()
+  URL.revokeObjectURL(url)
+  toast('📤 Export CSV téléchargé !','success')
+}
+
+// ═══════════════════════════════════════════════════════
+// IMPORT CSV
+// ═══════════════════════════════════════════════════════
+function openImport(){ openModal('import') }
+
+function importCSV(){
+  const file = document.getElementById('import-file').files[0]
+  if(!file){ toast('⚠️ Sélectionnez un fichier CSV','error'); return }
+  const type = val('import-type')
+  const reader = new FileReader()
+  reader.onload = e => {
+    try {
+      const lines = e.target.result.replace(/\r/g,'').split('\n').filter(l=>l.trim())
+      const headers = lines[0].split(',').map(h=>h.replace(/"/g,'').trim())
+      let count=0
+      for(let i=1;i<lines.length;i++){
+        const cols = parseCSVLine(lines[i])
+        if(type==='companies'){
+          // Format: Nom,Téléphone,Email,Adresse,Salariés,Statut,Tags,Notes
+          const nom = cols[0]||cols[1]||''  // handle with or without ID column
+          if(!nom) continue
+          state.companies.push({
+            id:state.nextCId++,
+            nom:nom.trim(),
+            tel:(cols[1]||'').trim(),
+            email:(cols[2]||'').trim(),
+            adresse:(cols[3]||'').trim(),
+            salaries:parseInt(cols[4])||null,
+            statut:(cols[5]||'prospect').toLowerCase().trim(),
+            tags:(cols[6]||'').trim(),
+            notes:(cols[7]||'').trim(),
+            createdAt:Date.now()
+          })
+          count++
+        }
+      }
+      saveState(); render(); closeModal('import')
+      toast(`✅ ${count} entrée${count>1?'s':''} importée${count>1?'s':''}  !`,'success')
+    } catch(err){
+      toast('❌ Erreur lors de l\'import','error')
+    }
+  }
+  reader.readAsText(file,'UTF-8')
+}
+
+function parseCSVLine(line){
+  const result=[]; let cur='', inQ=false
+  for(let i=0;i<line.length;i++){
+    const c=line[i]
+    if(c==='"'){ inQ=!inQ; continue }
+    if(c===',' && !inQ){ result.push(cur); cur=''; continue }
+    cur+=c
+  }
+  result.push(cur)
+  return result
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+function toast(msg, type=''){
+  const c = document.getElementById('toasts')
+  const el = document.createElement('div')
+  el.className = 'toast '+(type||'')
+  el.textContent = msg
+  c.appendChild(el)
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),320) },3000)
+}
+
+// ═══════════════════════════════════════════════════════
+// TAG HELPER
+// ═══════════════════════════════════════════════════════
+function addTag(inputId, tagValue){
+  const el = document.getElementById(inputId)
+  if(!el) return
+  const current = el.value.trim()
+  const existingTags = current.split(',').map(t=>t.trim()).filter(Boolean)
+  if(!existingTags.includes(tagValue)){
+    el.value = current ? current + ', ' + tagValue : tagValue
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// COMMENTS
+// ═══════════════════════════════════════════════════════
+function getComments(entityType, entityId){
+  if(!state.comments) state.comments = []
+  return state.comments.filter(c=>c.entityType===entityType && c.entityId===entityId).sort((a,b)=>b.createdAt-a.createdAt)
+}
+
+function addComment(entityType, entityId, inputId){
+  const el = document.getElementById(inputId)
+  const text = (el?.value||'').trim()
+  if(!text) return
+  if(!state.comments) state.comments = []
+  if(!state.nextComId) state.nextComId = 1
+  state.comments.push({ id: state.nextComId++, entityType, entityId, text, createdAt: Date.now() })
+  el.value = ''
+  saveState()
+  // re-render comment list inside fiche
+  renderComments(entityType, entityId)
+}
+
+function deleteComment(id){
+  state.comments = (state.comments||[]).filter(c=>c.id!==id)
+  saveState()
+  // find entity info from comment that was just deleted (already gone), just re-render current fiche
+  const ficheEl = document.getElementById('modal-fiche')
+  if(ficheEl && ficheEl.classList.contains('open') && window._currentFiche){
+    renderComments(window._currentFiche.type, window._currentFiche.id)
+  }
+}
+
+function fmtDatetime(ts){
+  const d = new Date(ts)
+  return d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+}
+
+function commentsHTML(entityType, entityId){
+  const list = getComments(entityType, entityId)
+  const listHTML = list.length
+    ? list.map(c=>`<div class="comment-item">
+        <div class="comment-meta">
+          <span class="comment-date">🕐 ${fmtDatetime(c.createdAt)}</span>
+          <button class="comment-del" onclick="deleteComment(${c.id})" title="Supprimer">✕</button>
+        </div>
+        <div class="comment-text">${esc(c.text)}</div>
+      </div>`).join('')
+    : '<div style="font-size:12.5px;color:var(--text3);font-style:italic;padding:4px 0">Aucun commentaire pour le moment.</div>'
+  return `<div class="comments-list" id="comments-list-${entityType}-${entityId}">${listHTML}</div>
+  <div class="comment-input-row">
+    <input id="comment-input-${entityType}-${entityId}" placeholder="Ajouter un commentaire…" onkeydown="if(event.key==='Enter')addComment('${entityType}',${entityId},'comment-input-${entityType}-${entityId}')">
+    <button onclick="addComment('${entityType}',${entityId},'comment-input-${entityType}-${entityId}')">➕ Ajouter</button>
+  </div>`
+}
+
+function renderComments(entityType, entityId){
+  const container = document.getElementById(`comments-list-${entityType}-${entityId}`)
+  if(!container) return
+  const list = getComments(entityType, entityId)
+  container.innerHTML = list.length
+    ? list.map(c=>`<div class="comment-item">
+        <div class="comment-meta">
+          <span class="comment-date">🕐 ${fmtDatetime(c.createdAt)}</span>
+          <button class="comment-del" onclick="deleteComment(${c.id})" title="Supprimer">✕</button>
+        </div>
+        <div class="comment-text">${esc(c.text)}</div>
+      </div>`).join('')
+    : '<div style="font-size:12.5px;color:var(--text3);font-style:italic;padding:4px 0">Aucun commentaire pour le moment.</div>'
+}
+
+// ═══════════════════════════════════════════════════════
+// FICHES POP-UP
+// ═══════════════════════════════════════════════════════
+function openFicheCompany(id){
+  const c = state.companies.find(x=>x.id===id); if(!c) return
+  window._currentFiche = { type:'company', id }
+  const dc = decideursByCompany(c.id)
+  const col = avColor(c.id)
+
+  document.getElementById('fiche-avatar').className = `fiche-avatar av-${c.id%6}`
+  document.getElementById('fiche-avatar').textContent = ini(c.nom)
+  document.getElementById('fiche-name').textContent = c.nom
+  document.getElementById('fiche-sub').textContent = c.adresse || (c.email || '—')
+  document.getElementById('fiche-badge').innerHTML = statusBadge(c.statut)
+
+  const decideursSection = dc.length > 0
+    ? `<div class="fiche-section">
+        <div class="fiche-section-title">👤 Décideurs (${dc.length})</div>
+        <div class="fiche-decideurs-list">
+          ${dc.map(d=>{
+            const initials = ((d.prenom[0]||'')+(d.nom[0]||'')).toUpperCase()
+            const phone = d.telPro || d.telPerso || ''
+            return `<div class="fiche-d-row" onclick="closeModal('fiche');setTimeout(()=>openFicheDecideur(${d.id}),80)">
+              <div class="fiche-d-av">${initials}</div>
+              <div class="fiche-d-info">
+                <div class="fiche-d-name">${esc(d.prenom)} ${esc(d.nom)} <span style="margin-left:4px">${statusBadge(d.statut)}</span></div>
+                ${phone ? `<div class="fiche-d-phone">📞 ${esc(phone)} ${tags(d.tags).length?'· '+tags(d.tags).slice(0,2).join(', '):''}</div>` : `<div class="fiche-d-phone">${tags(d.tags).slice(0,2).join(', ')}</div>`}
+              </div>
+            </div>`
+          }).join('')}
+        </div>
+      </div>` : ''
+
+  document.getElementById('fiche-body').innerHTML = `
+    <div class="fiche-section">
+      <div class="fiche-section-title">ℹ️ Informations</div>
+      <div class="fiche-grid">
+        ${c.tel ? `<div class="fiche-field"><div class="fiche-field-label">Téléphone</div><div class="fiche-field-val"><a href="tel:${esc(c.tel)}">${esc(c.tel)}</a></div></div>` : ''}
+        ${c.email ? `<div class="fiche-field"><div class="fiche-field-label">Email</div><div class="fiche-field-val"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div></div>` : ''}
+        ${c.salaries ? `<div class="fiche-field"><div class="fiche-field-label">Effectif</div><div class="fiche-field-val">👥 ${c.salaries} salariés</div></div>` : ''}
+        <div class="fiche-field"><div class="fiche-field-label">Ajouté le</div><div class="fiche-field-val">${fmtDate(c.createdAt)}</div></div>
+        ${c.adresse ? `<div class="fiche-field full"><div class="fiche-field-label">Adresse</div><div class="fiche-field-val">📍 ${esc(c.adresse)}</div></div>` : ''}
+        ${c.tags ? `<div class="fiche-field full"><div class="fiche-field-label">Tags</div><div class="fiche-field-val" style="display:flex;flex-wrap:wrap;gap:4px">${tagsHTML(c.tags)}</div></div>` : ''}
+        ${c.notes ? `<div class="fiche-field full"><div class="fiche-field-label">Notes</div><div class="fiche-field-val" style="font-style:italic;color:var(--text2)">"${esc(c.notes)}"</div></div>` : ''}
+      </div>
+    </div>
+    ${decideursSection}
+    <div class="fiche-section">
+      <div class="fiche-section-title">💬 Historique des commentaires</div>
+      ${commentsHTML('company', id)}
+    </div>`
+
+  document.getElementById('fiche-footer').innerHTML = `
+    <button class="btn btn-ghost btn-sm" onclick="closeModal('fiche');editCompany(${id})">✏️ Modifier</button>
+    <button class="btn btn-ghost btn-sm" onclick="closeModal('fiche');addDecideurForCompany(${id})">➕ Ajouter décideur</button>
+    <span style="flex:1"></span>
+    <button class="btn btn-danger btn-sm" onclick="closeModal('fiche');confirmDelete('company',${id})">🗑️ Supprimer</button>`
+
+  openModal('fiche')
+}
+
+function openFicheDecideur(id){
+  const d = state.decideurs.find(x=>x.id===id); if(!d) return
+  window._currentFiche = { type:'decideur', id }
+  const co = companyById(d.companyId)
+  const initials = ((d.prenom[0]||'')+(d.nom[0]||'')).toUpperCase()
+
+  document.getElementById('fiche-avatar').className = 'fiche-avatar fiche-avatar-round'
+  document.getElementById('fiche-avatar').style.background = 'var(--accent)'
+  document.getElementById('fiche-avatar').textContent = initials
+  document.getElementById('fiche-name').textContent = `${d.prenom} ${d.nom}`
+  document.getElementById('fiche-sub').innerHTML = co ? `🏢 <span style="cursor:pointer;color:var(--accent)" onclick="closeModal('fiche');setTimeout(()=>openFicheCompany(${co.id}),80)">${esc(co.nom)}</span>` : '—'
+  document.getElementById('fiche-badge').innerHTML = statusBadge(d.statut)
+
+  document.getElementById('fiche-body').innerHTML = `
+    <div class="fiche-section">
+      <div class="fiche-section-title">📞 Coordonnées</div>
+      <div class="fiche-grid">
+        ${d.telPro ? `<div class="fiche-field"><div class="fiche-field-label">Tél. professionnel</div><div class="fiche-field-val"><a href="tel:${esc(d.telPro)}">💼 ${esc(d.telPro)}</a></div></div>` : ''}
+        ${d.telPerso ? `<div class="fiche-field"><div class="fiche-field-label">Tél. personnel</div><div class="fiche-field-val"><a href="tel:${esc(d.telPerso)}">📱 ${esc(d.telPerso)}</a></div></div>` : ''}
+        ${d.linkedin ? `<div class="fiche-field full"><div class="fiche-field-label">LinkedIn</div><div class="fiche-field-val"><a href="${esc(d.linkedin)}" target="_blank" rel="noopener">🔗 Voir le profil</a></div></div>` : ''}
+      </div>
+    </div>
+    <div class="fiche-section">
+      <div class="fiche-section-title">ℹ️ Informations</div>
+      <div class="fiche-grid">
+        <div class="fiche-field"><div class="fiche-field-label">Ajouté le</div><div class="fiche-field-val">${fmtDate(d.createdAt)}</div></div>
+        ${co ? `<div class="fiche-field"><div class="fiche-field-label">Entreprise</div><div class="fiche-field-val" style="cursor:pointer;color:var(--accent)" onclick="closeModal('fiche');setTimeout(()=>openFicheCompany(${co.id}),80)">🏢 ${esc(co.nom)}</div></div>` : ''}
+        ${d.tags ? `<div class="fiche-field full"><div class="fiche-field-label">Tags</div><div class="fiche-field-val" style="display:flex;flex-wrap:wrap;gap:4px">${tagsHTML(d.tags)}</div></div>` : ''}
+        ${d.notes ? `<div class="fiche-field full"><div class="fiche-field-label">Notes</div><div class="fiche-field-val" style="font-style:italic;color:var(--text2)">"${esc(d.notes)}"</div></div>` : ''}
+      </div>
+    </div>
+    <div class="fiche-section">
+      <div class="fiche-section-title">💬 Historique des commentaires</div>
+      ${commentsHTML('decideur', id)}
+    </div>`
+
+  document.getElementById('fiche-footer').innerHTML = `
+    <button class="btn btn-ghost btn-sm" onclick="closeModal('fiche');editDecideur(${id})">✏️ Modifier</button>
+    <span style="flex:1"></span>
+    <button class="btn btn-danger btn-sm" onclick="closeModal('fiche');confirmDelete('decideur',${id})">🗑️ Supprimer</button>`
+
+  document.getElementById('fiche-avatar').style.background = ''
+  openModal('fiche')
+}
+
+// ═══════════════════════════════════════════════════════
+// MANUAL SYNC
+// ═══════════════════════════════════════════════════════
+async function manualSync() {
+  if (!APPS_SCRIPT_URL) {
+    toast('⚠️ URL Google Sheets non configurée', 'error')
+    return
+  }
+  await syncFromSheets()
+  render()
+}
+
+// ═══════════════════════════════════════════════════════
+// KEYBOARD
+// ═══════════════════════════════════════════════════════
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    ;['company','decideur','confirm','import','fiche'].forEach(t=>{
+      const el=document.getElementById('modal-'+t)
+      if(el && el.classList.contains('open')) closeModal(t)
+    })
+  }
+})
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+loadState()
+</script>
+</body>
+</html>
